@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8"><title>Polaris proof</title>
+<style>
+body{margin:0;background:#fff;font:11px monospace;color:#555}
+.g{display:grid;grid-template-columns:repeat(var(--c,9),1fr);gap:0;border-left:1px solid #ddd;border-top:1px solid #ddd}
+.g div{border-right:1px solid #ddd;border-bottom:1px solid #ddd;position:relative}
+.g svg{display:block;width:100%;height:auto}
+.g span{position:absolute;left:4px;top:2px}
+.ink{fill:#111}.sl{fill:#f0a020}
+.met{stroke:#9cf;stroke-width:3}
+h2{font:600 14px sans-serif;margin:10px 6px}
+.line svg{display:block;height:90px;width:auto;margin:6px}
+</style>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/clipper-lib@6.4.2/clipper.js"></script>
+<script src="js/polaris-engine.js"></script>
+<script src="js/glyphs-upper.js"></script>
+<script src="js/glyphs-figures.js"></script>
+<script>
+window.render = (o) => { document.body.querySelectorAll('.g,.line').forEach(e => e.remove()); draw(new URLSearchParams(o)); };
+const P = window.Polaris; draw(new URLSearchParams(location.search));
+function draw(q){
+const W = +(q.get('w') || .67), set = q.get('set') || 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,:;!?\'"-–/+=()&·#', cols = +(q.get('c') || 9), rot = +(q.get('r') || 0);
+const slit = sl => sl.map(r => `M${r[0]} ${r[1]}H${r[2]}V${r[3]}H${r[0]}Z`).join('');
+let html = `<div class="g" style="--c:${cols}">`;
+for (const ch of set){
+  const g = P.build(ch, W); if (!g){ html += `<div><span>${ch} missing</span></div>`; continue; }
+  const cx = g.adv / 2, side = 1200;
+  html += `<div><span>${ch}</span><svg viewBox="${cx - side/2} -940 ${side} ${side}">
+    <line class="met" x1="${cx-600}" x2="${cx+600}" y1="0" y2="0"/><line class="met" x1="${cx-600}" x2="${cx+600}" y1="-700" y2="-700"/>
+    <line class="met" x1="0" x2="0" y1="-900" y2="200" style="stroke:#fbb"/><line class="met" x1="${g.adv}" x2="${g.adv}" y1="-900" y2="200" style="stroke:#fbb"/>
+    <g transform="rotate(${rot} ${cx} -350) scale(1,-1)"><path class="ink" d="${g.d}"/>${q.has('noslit') ? '' : `<path class="sl" d="${slit(g.slits)}"/>`}</g></svg></div>`;
+}
+html += '</div>';
+const lines = (q.get('lines') || 'AIRLOCK M · DECK 7|NORTH STAR POLARIS|HAMBURGEFONTSIV|0123456789').split('|');
+html += lines.map(t => { let x = 0, s = '', prev = null; for (const ch of t){ const g = P.build(ch, W); if (!g){ x += 300; continue; } if (prev) x += P.kern(prev, ch); s += `<path class="ink" transform="matrix(1 0 0 -1 ${x} 0)" d="${g.d}"/>`; x += g.adv; prev = ch; }
+  return `<div class="line"><svg viewBox="-20 -780 ${x + 40} 820">${s}</svg></div>`; }).join('');
+document.body.insertAdjacentHTML('beforeend', html);
+}
+</script>

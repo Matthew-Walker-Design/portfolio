@@ -1,0 +1,21 @@
+# Kept on this computer, but not published with the site
+
+# side projects and drafts
+iasarc-coin/
+iasarc-coin.zip
+resume/
+fixed/
+sound-test.html
+
+# images from projects that were removed from the site
+img/work/homestead*
+img/work/home-*
+img/work/t-home-*
+img/work/art-nb-*
+
+# system and tool files
+.claude/
+Thumbs.db
+desktop.ini
+.DS_Store
+img/work/th-homestead*

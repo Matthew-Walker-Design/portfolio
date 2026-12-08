@@ -1,0 +1,219 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Polaris Type Tester</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #06080f; --bg2: #0b0f1b; --panel: rgba(16, 21, 36, .72); --line: rgba(160, 178, 214, .16);
+    --ink: #eef1f8; --dim: #8592ad; --faint: #4b5672; --star: #ffd27a; --cool: #8fb4ff;
+    --mono: 'IBM Plex Mono', ui-monospace, monospace; --sans: 'Inter', system-ui, sans-serif;
+    color-scheme: dark; /* deliberately single-theme: a night sky */
+  }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+  header { padding-left: max(28px, env(safe-area-inset-left, 0px)) !important; padding-right: max(28px, env(safe-area-inset-right, 0px)) !important; top: env(safe-area-inset-top, 0px) !important; }
+  section.band, footer { padding-left: max(28px, env(safe-area-inset-left, 0px)) !important; padding-right: max(28px, env(safe-area-inset-right, 0px)) !important; }
+  @media (max-width: 860px) {
+    header, section.band, footer { padding-left: max(16px, env(safe-area-inset-left, 0px)) !important; padding-right: max(16px, env(safe-area-inset-right, 0px)) !important; }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; }
+
+  /* ---------- header ---------- */
+  header { position: fixed; inset: 0 0 auto 0; z-index: 20; display: flex; align-items: center; gap: 24px; padding: 18px 28px; pointer-events: none; }
+  header > * { pointer-events: auto; }
+  header { transition: background .3s, border-color .3s; border-bottom: 1px solid transparent; }
+  header.solid { background: rgba(6, 8, 15, .82); backdrop-filter: blur(12px); border-bottom-color: var(--line); pointer-events: auto; }
+  #logo { height: 26px; display: block; }
+  nav { margin-left: auto; display: flex; gap: 22px; font: 500 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+  nav a { text-decoration: none; color: var(--dim); transition: color .2s; }
+  nav a:hover { color: var(--ink); }
+
+  /* ---------- hero tester ---------- */
+  #hero { position: relative; height: 100vh; min-height: 560px; overflow: hidden; cursor: crosshair; touch-action: pan-y;
+    background: radial-gradient(120% 90% at 50% 0%, #121a33 0%, var(--bg) 60%); }
+  #sky, #stage { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #stage { overflow: visible; }
+  #stage .ink { fill: var(--ink); }
+  #stage .glow { fill: var(--star); filter: url(#bloom); opacity: 0; transition: opacity .4s; }
+  #hero.starlight #stage .glow { opacity: 1; }
+  #caret { fill: var(--star); animation: blink 1.05s steps(1) infinite; }
+  #hero:not(.focused) #caret { opacity: 0; animation: none; }
+  @keyframes blink { 50% { opacity: 0; } }
+  #input { position: absolute; left: 50%; top: 50%; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; resize: none; }
+
+  .hud { position: absolute; z-index: 5; font: 500 11px/1.5 var(--mono); letter-spacing: .08em; color: var(--dim); }
+  #readout { left: 28px; bottom: 26px; display: grid; grid-template-columns: auto auto; gap: 2px 18px; text-transform: uppercase; }
+  #readout b { color: var(--ink); font-weight: 500; }
+  .meter { grid-column: 1 / -1; height: 2px; width: 180px; background: var(--line); margin: 2px 0 8px; position: relative; }
+  .meter i { position: absolute; inset: 0 auto 0 0; background: var(--star); width: 0; }
+  #hint { left: 50%; bottom: 26px; transform: translateX(-50%); text-align: center; text-transform: uppercase; letter-spacing: .16em; transition: opacity .6s; white-space: nowrap; }
+  #controls { right: 28px; bottom: 22px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: var(--panel); backdrop-filter: blur(10px); }
+  .seg button { border: 0; background: none; padding: 7px 14px; border-radius: 999px; cursor: pointer; font: 500 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  .row { display: flex; gap: 10px; align-items: center; }
+  .chip { border: 1px solid var(--line); background: var(--panel); backdrop-filter: blur(10px); border-radius: 999px; padding: 7px 13px; cursor: pointer; font: 500 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+  .chip[aria-pressed="true"] { color: var(--star); border-color: rgba(255, 210, 122, .45); }
+  input[type=range] { accent-color: var(--star); width: 120px; }
+  #cross { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s; }
+  #hero.axis #cross { opacity: 1; }
+  #cross .h, #cross .v { position: absolute; background: rgba(143, 180, 255, .22); }
+  #cross .h { left: 0; right: 0; height: 1px; }
+  #cross .v { top: 0; bottom: 0; width: 1px; }
+  #cross .tag { position: absolute; font: 500 10px/1 var(--mono); letter-spacing: .1em; color: var(--cool); white-space: nowrap; transform: translate(10px, 10px); }
+  .axislbl { position: absolute; font: 500 10px/1 var(--mono); letter-spacing: .16em; color: var(--faint); text-transform: uppercase; }
+
+  /* ---------- sections ---------- */
+  section.band { padding: 110px 28px; border-top: 1px solid var(--line); }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  .eyebrow { font: 500 11px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--star); margin: 0 0 14px; }
+  h2 { font: 600 clamp(26px, 3.4vw, 40px)/1.1 var(--sans); letter-spacing: -.02em; margin: 0 0 14px; }
+  .lede { color: var(--dim); max-width: 620px; font-size: 16px; line-height: 1.6; margin: 0 0 44px; }
+
+  /* glyph explorer */
+  #explorer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 420px); gap: 28px; align-items: start; }
+  #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  #grid button { aspect-ratio: 1; border: 0; background: var(--bg); cursor: pointer; display: grid; place-items: center; padding: 0; transition: background .15s; }
+  #grid button:hover, #grid button[aria-selected="true"] { background: #141b30; }
+  #grid button svg { width: 70%; height: 70%; fill: var(--ink); overflow: visible; }
+  #grid button[aria-selected="true"] svg { fill: var(--star); }
+  #inspect { position: sticky; top: 80px; border: 1px solid var(--line); background: var(--bg2); padding: 18px; }
+  #inspect svg { width: 100%; display: block; }
+  #inspect .metric { stroke: rgba(143, 180, 255, .3); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  #inspect .mlabel { fill: var(--faint); font: 500 9px var(--mono); letter-spacing: .1em; }
+  #inspect .gl { fill: var(--ink); }
+  #inspect .sl { fill: var(--star); opacity: .85; }
+  .ctl { display: grid; grid-template-columns: 70px 1fr 54px; align-items: center; gap: 10px; margin-top: 12px; font: 500 11px var(--mono); letter-spacing: .08em; color: var(--dim); text-transform: uppercase; }
+  .ctl input { width: 100%; }
+  .ctl output { text-align: right; color: var(--ink); }
+  #gname { font: 500 11px var(--mono); letter-spacing: .1em; color: var(--dim); display: flex; justify-content: space-between; text-transform: uppercase; }
+
+  /* orientation */
+  #orient { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .tile { border: 1px solid var(--line); background: var(--bg2); padding: 18px 12px 12px; text-align: center; }
+  .tile svg { width: 100%; aspect-ratio: 1; display: block; fill: var(--ink); overflow: visible; }
+  .tile .sl { fill: var(--star); }
+  .tile span { display: block; margin-top: 10px; font: 500 11px var(--mono); color: var(--dim); letter-spacing: .1em; }
+  #orientWord { margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font: 500 11px var(--mono); color: var(--dim); letter-spacing: .1em; text-transform: uppercase; }
+  #orientWord input { background: var(--bg2); border: 1px solid var(--line); color: var(--ink); padding: 8px 12px; font: 500 14px var(--mono); width: 120px; text-transform: none; }
+
+  /* weights */
+  .wline { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 18px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .wline span { font: 500 11px var(--mono); color: var(--dim); letter-spacing: .1em; text-transform: uppercase; }
+  .wline svg { height: 64px; width: auto; max-width: 100%; fill: var(--ink); display: block; }
+
+  /* write pad (real installed font) */
+  #pad { width: 100%; min-height: 220px; background: var(--bg2); border: 1px solid var(--line); color: var(--ink); padding: 22px; resize: vertical;
+    font-family: 'Polaris', var(--mono); font-size: 34px; line-height: 1.3; outline: none; text-transform: uppercase; }
+  #pad:focus { border-color: rgba(255, 210, 122, .45); }
+  .padbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .dl { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  .dl button { border: 1px solid var(--line); background: var(--bg2); padding: 12px 16px; cursor: pointer; font: 500 12px var(--mono); letter-spacing: .06em; transition: border-color .2s; }
+  .dl button:hover { border-color: var(--star); color: var(--star); }
+  #fontStatus { font: 500 11px var(--mono); color: var(--faint); margin-top: 12px; letter-spacing: .06em; }
+  footer { padding: 40px 28px 60px; border-top: 1px solid var(--line); color: var(--faint); font: 500 11px var(--mono); letter-spacing: .08em; }
+
+  @media (max-width: 860px) {
+    #explorer { grid-template-columns: 1fr; }
+    #inspect { position: static; }
+    #orient { grid-template-columns: repeat(2, 1fr); }
+    nav { display: none; }
+    #controls { left: 16px; right: 16px; bottom: 16px; align-items: stretch; }
+    #readout { top: 70px; bottom: auto; left: 16px; }
+    #hint { bottom: 120px; }
+    section.band { padding: 80px 16px; }
+    header { padding: 16px; }
+  }
+</style>
+<header>
+  <svg id="logo" aria-label="Polaris"></svg>
+  <nav><a href="#hero">Tester</a><a href="#glyphs">Glyphs</a><a href="#orientation">Orientation</a><a href="#weights">Weights</a><a href="#write">Write</a></nav>
+</header>
+
+<section id="hero" class="starlight">
+  <canvas id="sky"></canvas>
+  <div id="cross"><div class="h"></div><div class="v"></div><div class="tag"></div></div>
+  <svg id="stage" aria-label="Type tester">
+    <defs><filter id="bloom" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    <g id="glows"></g><g id="inks"></g><rect id="caret" width="4" height="10"/>
+  </svg>
+  <textarea id="input" aria-label="Type text to preview in Polaris" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="80"></textarea>
+  <div class="hud" id="readout">
+    <span>wght</span><b id="rW">—</b><div class="meter"><i id="mW"></i></div>
+    <span>slant</span><b id="rS">—</b><div class="meter"><i id="mS"></i></div>
+  </div>
+  <div class="hud" id="hint">Type anything &middot; move your cursor</div>
+  <div class="hud" id="controls">
+    <div class="seg" role="group" aria-label="Interaction mode">
+      <button data-mode="prox" aria-pressed="true">Gravity</button>
+      <button data-mode="axis" aria-pressed="false">Axis</button>
+      <button data-mode="zerog" aria-pressed="false">Zero-G</button>
+    </div>
+    <div class="row">
+      <button class="chip" id="glowBtn" aria-pressed="true">Starlight slits</button>
+      <label class="chip" style="display:flex;gap:8px;align-items:center">Size <input id="size" type="range" min="60" max="320" value="200"></label>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="glyphs"><div class="wrap">
+  <p class="eyebrow">Character set</p>
+  <h2>Every glyph carries its north.</h2>
+  <p class="lede">A capitals-only slab serif in the Rockwell Bold tradition, with one slit system for the whole family: every stem or diagonal that reaches the cap line carries one slit; every round top carries one slit at its crown; letters topped by a flat bar are slit over the stroke that holds the bar up. The baseline never carries a slit, so the cuts always mark which way is up.</p>
+  <div id="explorer">
+    <div id="grid" role="listbox" aria-label="Glyphs"></div>
+    <div id="inspect">
+      <div id="gname"><span id="gChar">N</span><span id="gUni">U+004E</span></div>
+      <svg id="gBig" viewBox="0 0 1000 1100"></svg>
+      <div class="ctl"><span>Weight</span><input id="gW" type="range" min="300" max="900" value="700"><output id="gWo">700</output></div>
+      <div class="ctl"><span>Slant</span><input id="gS" type="range" min="0" max="14" step="0.5" value="0"><output id="gSo">0°</output></div>
+      <div class="ctl"><span>Rotate</span><input id="gR" type="range" min="0" max="360" step="1" value="0"><output id="gRo">0°</output></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="orientation"><div class="wrap">
+  <p class="eyebrow">Read from any orientation</p>
+  <h2>Airlock M is never Airlock W.</h2>
+  <p class="lede">Turned upside down, a plain M reads as W and a plain N stays N. In Polaris the slits move with the top of the letter, so someone floating at any angle can still tell which way is up.</p>
+  <div id="orient"></div>
+  <div id="orientWord">Specimen <input id="oText" value="M" maxlength="6"> <button class="chip" data-o="M">M</button><button class="chip" data-o="W">W</button><button class="chip" data-o="N">N</button><button class="chip" data-o="S">S</button><button class="chip" data-o="R">R</button> <a class="chip" href="test-card.html" target="_blank" rel="noopener" style="text-decoration:none;color:var(--star)">Print the rotation test card ↗</a></div>
+</div></section>
+
+<section class="band" id="weights"><div class="wrap">
+  <p class="eyebrow">Weight &amp; italic axes</p>
+  <h2>One skeleton, continuous weight.</h2>
+  <p class="lede">Polaris is fully parametric: weight runs continuously from 300 to 900 and slant from 0° to 14°. The slits widen with the weight so the cuts stay readable on heavy signage.</p>
+  <div id="waterfall"></div>
+</div></section>
+
+<section class="band" id="write"><div class="wrap">
+  <p class="eyebrow">Write with it</p>
+  <h2>A real, installable font.</h2>
+  <p class="lede">This pad is set in OpenType fonts generated from the same outlines right in your browser. Pick a style and type.</p>
+  <div class="padbar">
+    <button class="chip" data-pad="400 normal" aria-pressed="false">Regular</button>
+    <button class="chip" data-pad="700 normal" aria-pressed="true">Bold</button>
+    <button class="chip" data-pad="400 italic" aria-pressed="false">Italic</button>
+    <button class="chip" data-pad="700 italic" aria-pressed="false">Bold Italic</button>
+  </div>
+  <textarea id="pad" spellcheck="false">Polaris guides crews through zero gravity. Airlock M, not W. Deck 7, Bay 3. Which way is up?</textarea>
+  <div id="fontStatus">Generating fonts…</div>
+  <div class="dl" id="dl"></div>
+</div></section>
+
+<footer>POLARIS &middot; Typeface by Matthew Walker &middot; Slab serif for zero-gravity signage</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/opentype.js/1.3.4/opentype.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/clipper-lib@6.4.2/clipper.js"></script>
+<script src="js/polaris-engine.js"></script>
+<script src="js/glyphs-upper.js"></script>
+<script src="js/glyphs-figures.js"></script>
+<script>window.POLARIS_NO_DOWNLOAD = true;</script>
+<script src="js/app.js"></script>
+
+</body></html>

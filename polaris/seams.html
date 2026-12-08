@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#fff">
+<script src="https://cdn.jsdelivr.net/npm/clipper-lib@6.4.2/clipper.js"></script>
+<script src="js/polaris-engine.js"></script>
+<script src="js/glyphs-upper.js"></script>
+<script src="js/glyphs-figures.js"></script>
+<script>
+// Seam detector: renders each glyph filled white on black at several sizes/weights, then compares against a
+// version with all shapes unioned by a pixel-perfect mask (render each contour group at 4x and threshold).
+// Any partially-covered pixel that sits INSIDE a counter (fully surrounded by background in the 4x mask) is a seam.
+window.scan = (chars, weights, sizes) => {
+  const P = window.Polaris, out = [];
+  for (const ch of chars) for (const w of weights) for (const sz of sizes){
+    const g = P.build(ch, w); if (!g) continue;
+    const s = sz / 1000, W = Math.ceil((g.adv + 200) * s), H = Math.ceil(1100 * s);
+    const draw = (scale) => { const c = document.createElement('canvas'); c.width = W * scale; c.height = H * scale; const x = c.getContext('2d');
+      x.setTransform(s * scale, 0, 0, -s * scale, 100 * s * scale, 900 * s * scale); x.fillStyle = '#fff'; x.fill(new Path2D(g.d), 'nonzero'); return x.getImageData(0, 0, c.width, c.height).data; };
+    const A = draw(1), B = draw(4);
+    let bad = 0, ex = null;
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++){
+      const a = A[(y * W + x) * 4 + 3]; if (a < 8) continue;
+      // hi-res coverage of the same pixel
+      let cov = 0; for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) cov += B[((y * 4 + j) * W * 4 + x * 4 + i) * 4 + 3] > 127 ? 1 : 0;
+      if (cov === 0 && a > 20){ bad++; if (!ex) ex = [x, y, a]; }
+    }
+    if (bad) out.push(`${ch} w${w} ${sz}px: ${bad} stray px, e.g. ${ex}`);
+  }
+  return out.join('\n') || 'no seams';
+};
+</script>
