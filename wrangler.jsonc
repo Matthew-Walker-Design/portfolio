@@ -1,0 +1,8 @@
+// Cloudflare settings: publish this folder as a static website.
+{
+  "name": "matthewwalker",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./"
+  }
+}
