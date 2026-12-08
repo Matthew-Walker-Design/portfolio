@@ -3720,9 +3720,17 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
     const byX = (a, b) => (+a.getAttribute('cx') - +b.getAttribute('cx')) || (+a.getAttribute('cy') - +b.getAttribute('cy'));
     const dots = $$('g circle', mark).sort(byX), necks = $$('g path', mark), sig = mark.lastElementChild;
     G.set([...dots, ...necks, sig], { transformOrigin: '50% 50%' });
-    tl.from(dots, { scale: 0, duration: .32, stagger: .045, ease: 'back.out(2.4)' }, 0)
+    const print = G.timeline()
+      .from(dots, { scale: 0, duration: .32, stagger: .045, ease: 'back.out(2.4)' }, 0)
       .from(necks, { scale: .2, opacity: 0, duration: .35, stagger: .025, ease: 'power3.out' }, .3)
       .from(sig, { scale: 0, y: -260, duration: .5, ease: 'bounce.out' }, .62);
+    // While the visitor decides, the logo erases itself right to left and reprints every 5 seconds.
+    const reprint = () => G.timeline()
+      .to(sig, { scale: 0, duration: .22, ease: 'power2.in' })
+      .to(necks, { scale: .2, opacity: 0, duration: .2, stagger: { each: .015, from: 'end' }, ease: 'power2.in' }, .05)
+      .to(dots, { scale: 0, duration: .22, stagger: { each: .03, from: 'end' }, ease: 'power2.in' }, .12)
+      .call(() => print.restart(), null, '+=.15');
+    const loop = setInterval(reprint, 5000);
     tl.call(() => {
       cap.textContent = 'Best with sound · headphones optional';
       gate.hidden = false;
@@ -3732,6 +3740,7 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
     let done = false;
     const go = withSound => {
       if (done) return; done = true;
+      clearInterval(loop);
       SFX.choose(withSound);
       document.documentElement.classList.remove('cs-open');
       lenis && lenis.start();
