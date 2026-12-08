@@ -1685,7 +1685,14 @@ html[data-mode="night"] .rs-paper,html[data-mode="night"] .rs-tab{filter:sepia(1
 @keyframes ht-dev{from{--ht-r:30%}to{--ht-r:100%}}
 .contact .status{margin-bottom:22px}
 .contact h2{margin:0 auto;font-family:var(--display);font-weight:700;font-stretch:118%;font-size:clamp(40px,7.4vw,118px);line-height:.95;text-transform:uppercase;text-wrap:balance;max-width:14ch}
-.contact p{color:var(--muted);max-width:52ch;margin:22px auto 30px}
+/* the paragraph sits over the dotted lettering: stronger color plus a soft halo in the page color keeps it readable */
+.contact p{color:color-mix(in srgb,var(--fg) 78%,var(--bg));max-width:52ch;margin:22px auto 30px;text-shadow:0 0 10px var(--bg),0 0 4px var(--bg)}
+.contact-soon{text-shadow:0 0 8px var(--bg)}
+/* phones and tablets: calmer build. No dot lettering, a solid nav (blur is costly while scrolling),
+   and anchor links land below the sticky nav now that scrolling is native */
+html.touch-ui .ct-dots{display:none}
+html.touch-ui .nav{backdrop-filter:none;-webkit-backdrop-filter:none;background:color-mix(in srgb,var(--bg) 97%,transparent)}
+html.touch-ui section[id]{scroll-margin-top:72px}
 .contact-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;align-items:center}
 .email{font:500 14px var(--mono);padding:11px 16px;border:1px dashed var(--line);border-radius:99px;user-select:all}
 .contact-soon{margin:0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
@@ -2194,6 +2201,10 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
   if (calm) document.documentElement.classList.add('calm');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || calmSaved;
   const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+  // Phones and tablets get a calmer, more static build: native momentum scrolling (no smooth-scroll
+  // library), no scroll-linked effects and no scroll-in reveals. Desktop keeps everything.
+  const touchUI = matchMedia('(hover:none) and (pointer:coarse)').matches;
+  if (touchUI) document.documentElement.classList.add('touch-ui');
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const G = window.gsap;
@@ -3667,7 +3678,7 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
   /* ---------- Smooth scroll ---------- */
   let lenis = null;
   if (G) G.registerPlugin(ScrollTrigger, Flip);
-  if (motion && window.Lenis){
+  if (motion && window.Lenis && !touchUI){
     lenis = new Lenis({ lerp: .1 });
     lenis.on('scroll', ScrollTrigger.update);
     G.ticker.add(t => lenis.raf(t * 1000));
@@ -3784,11 +3795,13 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
       G.delayedCall(.35, () => tl.play());
     });
 
-    // scroll exit
-    const st = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true };
-    G.to('.portrait', { yPercent: 16, ease: 'none', scrollTrigger: st });
-    G.to('.w1', { xPercent: -10, ease: 'none', scrollTrigger: st });
-    G.to('.w2', { xPercent: 10, ease: 'none', scrollTrigger: st });
+    // scroll exit (desktop only: phones scroll natively with nothing tied to the scroll position)
+    if (!touchUI){
+      const st = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true };
+      G.to('.portrait', { yPercent: 16, ease: 'none', scrollTrigger: st });
+      G.to('.w1', { xPercent: -10, ease: 'none', scrollTrigger: st });
+      G.to('.w2', { xPercent: 10, ease: 'none', scrollTrigger: st });
+    }
 
     // mouse parallax
     if (fine){
@@ -3802,11 +3815,13 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
       });
     }
 
-    // section titles + ghosts
-    $$('.split').forEach(el => {
+    // section titles + ghosts. On phones the titles, cards and bands are simply there: no scroll-in motion.
+    if (touchUI) $$('.split').forEach(split);
+    else $$('.split').forEach(el => {
       const ch = split(el);
       G.from(ch, { yPercent: 110, stagger: .025, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
     });
+    if (!touchUI){
     $$('div.ghost').forEach(g => {
       G.set(g, { xPercent: -50, x: 0 });
       G.fromTo(g, { xPercent: -44 }, { xPercent: -56, ease: 'none', scrollTrigger: { trigger: g.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
@@ -3815,6 +3830,7 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
       G.from(el, { y: 50, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 92%', once: true } });
     });
     G.fromTo('.band', { clipPath: 'inset(0% 4% 0% 4% round 40px 40px 0px 0px)' }, { clipPath: 'inset(0% 0% 0% 0% round 40px 40px 0px 0px)', ease: 'none', scrollTrigger: { trigger: '.band', start: 'top bottom', end: 'top 35%', scrub: true } });
+    }
   } else {
     $$('.split').forEach(split);
   }
@@ -5437,7 +5453,7 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
     setTimeout(() => { entered = true; loaded = true; maybe(); if (!built) art.classList.add('ht-done'); }, 7000);   // never leave the portrait hidden
     // scrolling away: the photo turns back into a print (only the canvas opacity changes per frame)
     let tk = 0;
-    addEventListener('scroll', () => { if (tk) return; tk = requestAnimationFrame(() => { tk = 0;
+    if (!touchUI) addEventListener('scroll', () => { if (tk) return; tk = requestAnimationFrame(() => { tk = 0;
       if (!art.classList.contains('ht-done')) return;
       const r = art.getBoundingClientRect(), p = Math.min(1, Math.max(0, (-r.top + innerHeight * .15) / (r.height * .6)));
       art.style.setProperty('--print', p.toFixed(3));
@@ -5663,7 +5679,7 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
      light up orange while displaced) and they drift back into the letters. Built the first time the
      section comes on screen; the loop sleeps once everything has settled. */
   (() => {
-    const cvs = $('#ct-dots'), sec = $('#contact'); if (!cvs || !sec) return;
+    const cvs = $('#ct-dots'), sec = $('#contact'); if (!cvs || !sec || touchUI) return;   // phones: no dot lettering behind the text
     const ctx = cvs.getContext('2d');
     let W = 0, H = 0, dpr = 1, P = [], raf = 0, vis = false, built = false, mx = -9999, my = -9999, fg = '#111', ac = '#f60';
     const build = () => {
