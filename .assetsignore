@@ -4,3 +4,4 @@
 .assetsignore
 wrangler.jsonc
 node_modules
+logo/preview.html

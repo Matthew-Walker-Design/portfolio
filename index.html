@@ -13,6 +13,7 @@
 <link rel="canonical" href="https://matthewwalker.design/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="artifact-thumbnail" href="thumb.png">
+<link rel="icon" href="logo/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -96,6 +97,8 @@ button{font:inherit;color:inherit}
 /* ---------- Nav ---------- */
 .nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .nav-in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px}
+.brand{display:inline-flex;align-items:center;margin-right:clamp(4px,2vw,24px);color:var(--fg);line-height:0}
+.brand svg{height:24px;width:auto;overflow:visible}
 .status{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border:1px solid var(--line);border-radius:99px;font-size:13px;background:var(--bg);white-space:nowrap}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:ping 2.2s infinite}
 @keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 55%,transparent)}70%,100%{box-shadow:0 0 0 7px transparent}}
@@ -1762,6 +1765,8 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
 .loader{position:fixed;inset:0;z-index:100;background:var(--fg);color:var(--bg);display:grid;place-content:center;justify-items:center;gap:10px}
 .loader-count{font-family:var(--display);font-weight:800;font-stretch:125%;font-size:clamp(56px,12vw,150px);line-height:1;font-variant-numeric:tabular-nums}
 .loader-cap{opacity:.55}
+.loader-mark{display:block;line-height:0;margin-bottom:clamp(8px,2vw,20px)}
+.loader-mark svg{height:clamp(44px,8vw,76px);width:auto;overflow:visible}
 .gate{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
 .gate button{font:500 15px var(--body);padding:13px 22px;border-radius:99px;cursor:pointer;border:1px solid color-mix(in srgb,var(--bg) 30%,transparent);transition:border-color .3s,transform .4s var(--ease)}
 .gate button:hover{transform:translateY(-2px)}
@@ -1776,6 +1781,7 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
 
 <header class="nav">
   <div class="wrap nav-in">
+    <a class="brand" id="brand" href="#" aria-label="Matthew Walker, back to top"><svg viewBox="0 0 620 320" aria-hidden="true"><g fill="currentColor"><circle cx="60" cy="60" r="39"/><circle cx="60" cy="160" r="39"/><circle cx="60" cy="260" r="39"/><circle cx="260" cy="60" r="39"/><circle cx="260" cy="160" r="39"/><circle cx="260" cy="260" r="39"/><circle cx="460" cy="60" r="39"/><circle cx="460" cy="160" r="39"/><circle cx="460" cy="260" r="39"/><circle cx="160" cy="160" r="39"/><circle cx="360" cy="160" r="39"/><path d="M28.05 82.37Q58 110 28.05 137.63L91.95 137.63Q62 110 91.95 82.37Z"/><path d="M28.05 182.37Q58 210 28.05 237.63L91.95 237.63Q62 210 91.95 182.37Z"/><path d="M228.05 82.37Q258 110 228.05 137.63L291.95 137.63Q262 110 291.95 82.37Z"/><path d="M228.05 182.37Q258 210 228.05 237.63L291.95 237.63Q262 210 291.95 182.37Z"/><path d="M428.05 82.37Q458 110 428.05 137.63L491.95 137.63Q462 110 491.95 82.37Z"/><path d="M428.05 182.37Q458 210 428.05 237.63L491.95 237.63Q462 210 491.95 182.37Z"/><path d="M53.23 98.41Q108.59 111.41 121.59 166.77L166.77 121.59Q111.41 108.59 98.41 53.23Z"/><path d="M198.41 166.77Q211.41 111.41 266.77 98.41L221.59 53.23Q208.59 108.59 153.23 121.59Z"/><path d="M298.41 266.77Q311.41 211.41 366.77 198.41L321.59 153.23Q308.59 208.59 253.23 221.59Z"/><path d="M353.23 198.41Q408.59 211.41 421.59 266.77L466.77 221.59Q411.41 208.59 398.41 153.23Z"/></g><circle cx="560" cy="260" r="39" fill="var(--accent)"/></svg></a>
     <ul class="nav-links">
       <li><a href="#work" data-scroll>Work<sup>06</sup></a></li>
       <li><a href="#experience" data-scroll>Experience<sup>05</sup></a></li>
@@ -3673,6 +3679,22 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
     if (a.hasAttribute('data-insignia')) setFilter('insignia');
     scrollToEl($(a.getAttribute('href')));
   }));
+  $('#brand').addEventListener('click', e => { e.preventDefault(); lenis ? lenis.scrollTo(0, { duration: 1.6 }) : scrollTo({ top: 0, behavior: 'smooth' }); });
+  // Hover: the dots ripple like liquid, left to right, with a soft pop. Off in calm mode.
+  (() => {
+    const brand = $('#brand'), svg = $('svg', brand);
+    const dots = $$('circle', svg).sort((a, b) => +a.getAttribute('cx') - +b.getAttribute('cx'));
+    let busy = false;
+    brand.addEventListener('pointerenter', () => {
+      if (!motion || busy || document.documentElement.classList.contains('calm')) return;
+      busy = true;
+      SFX.play('pop');
+      G.set(dots, { transformOrigin: '50% 50%' });
+      G.timeline({ onComplete: () => { busy = false; } })
+        .to(dots, { y: i => (i % 2 ? 1 : -1) * 7, scale: 1.2, duration: .16, stagger: .03, ease: 'power2.out' })
+        .to(dots, { y: 0, scale: 1, duration: .9, stagger: .03, ease: 'elastic.out(1.1, .32)' }, .16);
+    });
+  })();
   $('#to-top').addEventListener('click', e => { e.preventDefault(); lenis ? lenis.scrollTo(0, { duration: 1.6 }) : scrollTo({ top: 0, behavior: 'smooth' }); });
   $$('[data-ph]').forEach(a => a.addEventListener('click', e => e.preventDefault()));
 
@@ -3685,13 +3707,23 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
     L.className = 'loader';
     L.setAttribute('role', 'dialog');
     L.setAttribute('aria-label', 'Enter the site');
-    L.innerHTML = '<span class="loader-count">T–03</span><span class="loader-cap mono">Matthew Walker · Identity &amp; UI design</span>'
+    L.innerHTML = '<span class="loader-mark" aria-hidden="true"></span><span class="loader-count">T–03</span><span class="loader-cap mono">Matthew Walker · Identity &amp; UI design</span>'
       + '<div class="gate" hidden><button class="gate-yes" id="gate-yes" type="button">Enter with sound</button><button class="gate-no" id="gate-no" type="button">Enter quietly</button></div>';
     document.body.appendChild(L);
     document.documentElement.classList.add('cs-open');
     lenis && lenis.stop();
     const c = $('.loader-count', L), cap = $('.loader-cap', L), gate = $('.gate', L), tl = G.timeline();
     ['T–02', 'T–01', 'T–00'].forEach((t, i) => tl.call(() => { c.textContent = t; }, null, .28 * (i + 1)));
+    // Logo prints in during the countdown: dots pop in left to right, the links stretch between
+    // them like liquid, then the orange signal dot lands last.
+    const mark = $('#brand svg').cloneNode(true);
+    $('.loader-mark', L).appendChild(mark);
+    const byX = (a, b) => (+a.getAttribute('cx') - +b.getAttribute('cx')) || (+a.getAttribute('cy') - +b.getAttribute('cy'));
+    const dots = $$('g circle', mark).sort(byX), necks = $$('g path', mark), sig = mark.lastElementChild;
+    G.set([...dots, ...necks, sig], { transformOrigin: '50% 50%' });
+    tl.from(dots, { scale: 0, duration: .32, stagger: .045, ease: 'back.out(2.4)' }, 0)
+      .from(necks, { scale: .2, opacity: 0, duration: .35, stagger: .025, ease: 'power3.out' }, .3)
+      .from(sig, { scale: 0, y: -260, duration: .5, ease: 'bounce.out' }, .62);
     tl.call(() => {
       cap.textContent = 'Best with sound · headphones optional';
       gate.hidden = false;
