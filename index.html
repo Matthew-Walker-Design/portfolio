@@ -1172,6 +1172,23 @@ html.calm .pl-float{animation:none}
 .pst-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .pst-lead{font-size:1.08em}
 .pst footer{clear:both;padding-top:10px;border-top:1px solid var(--line);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+/* the story card under the brief, and the popup it opens */
+.pst-card{display:flex;align-items:center;gap:clamp(14px,2vw,22px);width:100%;margin-top:clamp(12px,2vw,22px);padding:14px clamp(16px,2vw,24px) 14px 14px;border-radius:18px;border:1px solid var(--line);background:var(--surface);color:inherit;font:inherit;text-align:left;cursor:pointer;transition:border-color .3s,transform .3s var(--ease)}
+.pst-card:hover{border-color:#FFD27A;transform:translateY(-2px)}
+.pst-card-cap{flex:none;width:64px;padding:9px;border-radius:12px;background:radial-gradient(120% 90% at 50% 0%,#121A33,#06080F 70%)}
+.pst-card-cap svg{display:block;width:100%;height:auto;overflow:visible}
+.pst-card-txt{flex:1;display:grid;gap:3px}
+.pst-card-txt b{font-family:var(--display);font-size:clamp(19px,1.8vw,24px);line-height:1.1}
+.pst-card-txt span{color:var(--muted);font-size:14.5px}
+.pst-card-go{flex:none;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#C99A2E}
+@media (max-width:560px){.pst-card{flex-wrap:wrap}.pst-card-go{width:100%;padding-left:78px}}
+.pst-dlg{box-sizing:border-box;width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 40px);padding:clamp(28px,5vw,56px) clamp(20px,5vw,60px);border:0;border-radius:24px;background:var(--bg);color:var(--fg);overflow-y:auto;overscroll-behavior:contain;box-shadow:0 40px 100px -30px rgba(0,0,0,.6)}
+.pst-dlg::backdrop{background:rgba(6,8,15,.72);backdrop-filter:blur(4px)}
+.pst-dlg[open]{animation:pst-in .3s ease-out both}
+@keyframes pst-in{from{opacity:.001;translate:0 12px}to{opacity:1;translate:0 0}}
+.pst-x{position:sticky;top:0;float:right;margin:-12px -12px 0 0;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:inherit;font-size:22px;line-height:1;cursor:pointer;z-index:2}
+.pst-kick{display:block;margin-bottom:18px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#C99A2E}
+.pst-h{clear:both;margin:1.6em 0 .5em;font-family:var(--display);font-size:clamp(20px,2vw,26px);line-height:1.1}
 /* Polaris: signage mockups */
 .sgt .pl-ink{fill:var(--c)}
 .sgt .pl-sl{fill:var(--s)}
@@ -2844,31 +2861,32 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
       ] },
     { id:'polaris', wide:true, title:'Polaris Typeface', filter:'type', badge:'Typeface', type:'Personal project · Typeface', tint:'#FFD27A', sectionsFirst:true,
       tags:['Type Design','Slab Serif','Parametric Type','Worldbuilding'], role:'Type design, story, specimen site', platform:'Variable typeface + web type tester', tools:'Adobe Illustrator, JavaScript (opentype.js)',
-      sum:'A slab-serif typeface for zero-gravity signage, where letters have to read correctly from any angle. Slits cut into the top of every letter always point to true north.',
-      brief:'Most alphabets assume there will always be an “up.” I wanted to design a typeface for a world without one, and wrote its origin story: aboard a freighter, a crew member mistakes Airlock M for Airlock W and sends the food rations into space. In the story, designer Carter Venus sets out to make letters that can’t be misread by someone floating at any angle.',
-      did:'Started from heavy, geometric slab serifs in the Rockwell Bold tradition and tested letters like A, M, N, R and S turned upside down. That became a slit system with three rules and one slit size, and the baseline never carries a cut, so the slits always mark which way is up. Polaris is set in capitals only, like the signage it was made for. I built the capitals, figures and punctuation (including & and # for labels like DECK 7 & BAY #3) as a parametric system with continuous weight from 300 to 900 and a 0–14° slant. Then I refined every glyph so curves end in clean cuts with no extra anatomy, opened up the spacing for signage, kerned the tricky capital pairs, and built an interactive specimen site and a printable rotation test card.',
-      impact:'A typeface that solves a real readability problem in an imagined setting. The slits double as a futuristic signature, and the name comes from the North Star, the oldest guide to direction. The specimen site lets anyone type, rotate and stress-test every glyph.',
+      sum:'A slab-serif typeface for zero-gravity signage. Gold slits mark the top of every letter, so it reads from any angle.',
+      // no brief / what I did / why it matters block: the brief cards and the story card carry it
       palGroups:[['Specimen',[['#06080F','Night sky'],['#EEF1F8','Ink'],['#FFD27A','Starlight'],['#8FB4FF','Guide blue']]]],
       palNote:'The specimen lives in a night sky: white ink for the letters, starlight gold for the slits.',
       cover:{ polaris:'Polaris' },
       sections:[
-        { t:'trio', title:'The brief', note:'A typeface with a story. The problem is imagined, but the readability question is real.',
-          items:[['The problem', 'A crew member mistakes Airlock M for Airlock W and sends the crew’s food rations into space. When there’s no up or down, letters that flip into other letters are dangerous.'],
-            ['The research', 'In the story, Carter Venus works with crews, mechanical engineers and spaceship designers, and finds that harsh sunlight glare and eye strain make thin details hard to read.'],
-            ['The design', 'Heavy slab serifs and stems, with slits cut only into the top of each letter. The empty spaces carry as much meaning as the ink.']] },
-        { t:'story', title:'The story', note:'The short story I wrote to give the typeface its reason to exist.', byline:'Polaris Typeface · Short story by Matthew Walker',
+        { t:'trio', title:'The brief', note:'An imagined problem, a real readability question.',
+          items:[['The problem', 'In zero gravity there’s no up. Flip an M and it reads as a W.'],
+            ['The idea', 'Cut slits into the top of each letter, so every letter shows which way is up.'],
+            ['What I built', 'A parametric typeface, signage, a type tester and a printable test card.']],
+          // the full story and the design notes wait behind a card, for anyone who wants to read them
+          story:{ title:'The short story', teaser:'How one misread airlock started it all', byline:'Polaris Typeface · Short story by Matthew Walker',
+          notes:'Started from heavy, geometric slab serifs in the Rockwell Bold tradition and tested letters like A, M, N, R and S turned upside down. That became a slit system with three rules and one slit size, and the baseline never carries a cut, so the slits always mark which way is up. Polaris is set in capitals only, like the signage it was made for. I built the capitals, figures and punctuation (including & and # for labels like DECK 7 & BAY #3) as a parametric system with continuous weight from 300 to 900 and a 0–14° slant. Then I refined every glyph so curves end in clean cuts with no extra anatomy, opened up the spacing for signage, kerned the tricky capital pairs, and built an interactive specimen site and a printable rotation test card.',
           paras:['Polaris started with a simple question: how do you read letters when there is no clear up or down? Carter Venus created the typeface for use in zero gravity, where people can float and look at things from different angles. Most fonts are designed to be read right side up. Polaris explores how letters can still be recognized when turned around or upside down.',
             'It all started aboard one of Andril’s freighter ships. A crew member was tasked with disposing of trash and garbage through the airlock. Airlock M was designated for this task, but he mistook M for W and sent the crew’s food rations into space. A simple mistake could cost many lives. Thanks to 3D printers that could print food on the freighter, it wasn’t a huge problem, but if medicine or research equipment had been shot into space, the whole trip could have been ruined.',
             'Carter Venus saw this issue and set out to create something that could withstand the confusion of space. Venus used bold, geometric shapes with slits cut into the letters. Some designs focused on N, M, R, and S. Each letter needed features that would help someone recognize it from different directions. The slits became an important part of this idea, giving readers indications about which letter they were looking at.',
             'The empty spaces were just as important as the solid parts of the letters. The cuts needed to be noticeable without making the letters difficult to read. They also give Polaris a futuristic look that connects to spacecraft and space technology. With help from mechanical engineers and spaceship designers, Venus designed these slits to reduce eye strain for astronauts in space while dealing with the glare of the sun.',
-            'The name Polaris comes from the North Star, connecting the typeface to navigation and direction. The design still needs testing to see how well people can read it from different angles, but it offers a starting point for solving the problem. Polaris shows how typography can respond to its environment, helping people recognize letters even when surroundings change and their usual sense of direction is no longer reliable.'] },
-        { t:'slits', title:'The slit system', note:'One slit, the same width and depth on every glyph, placed by three rules. The baseline never carries a cut.',
-          items:[['HNM', 'Stems', 'Every stem or diagonal that reaches the cap line carries one slit, centred on it.'],
-            ['OQC', 'Crowns', 'Every round top carries one slit at the centre of its crown. O and Q share the same bowl, so they share the same slit.'],
-            ['ETZ', 'Bars', 'A letter topped by a flat bar is slit over the stroke that holds the bar up: the stem of E, the centre of T, the diagonal of Z.']] },
-        { t:'orient', title:'Read from any angle', note:'Pick a letter and turn it. The gold slits travel with the top of the letter, so M never becomes W. The story says the design still needs testing, so I built the test.', card:'polaris/test-card.html' },
-        { t:'glyphs', title:'Every glyph', note:'The full character set, drawn live by the Polaris engine. Drag from Light to Black and tap any glyph to inspect it.' },
-        { t:'tester', title:'The type tester', note:'The interactive specimen site I built for Polaris. Type anything and move your cursor: letters gain weight and slant as you get close. Switch to Zero-G and watch them drift.', src:'polaris/index.html' }
+            'The name Polaris comes from the North Star, connecting the typeface to navigation and direction. The design still needs testing to see how well people can read it from different angles, but it offers a starting point for solving the problem. Polaris shows how typography can respond to its environment, helping people recognize letters even when surroundings change and their usual sense of direction is no longer reliable.'] } },
+        { t:'signs', title:'On board', note:'Airlock, deck map and cargo label, set in Polaris. Turn the scene.' },
+        { t:'slits', title:'The slit system', note:'One slit, three rules. The baseline never gets a cut.',
+          items:[['HNM', 'Stems', 'Every stem that reaches the top gets one slit.'],
+            ['OQC', 'Crowns', 'Round letters get one slit at the crown.'],
+            ['ETZ', 'Bars', 'Flat tops are slit over the stroke that holds them up.']] },
+        { t:'orient', title:'Read from any angle', note:'Pick a letter and turn it. M never becomes W.', card:'polaris/test-card.html' },
+        { t:'glyphs', title:'Every glyph', note:'Drag the weight. Tap a glyph to inspect it.' },
+        { t:'tester', title:'The type tester', note:'Type anything, then try Zero-G.', src:'polaris/index.html' }
       ] },
     { id:'oldstyle', title:'Old Style A', filter:'type', badge:'Lettering', type:'Personal project · Lettering', tint:'#9A7448', sectionsFirst:true,
       tags:['Hand Lettering','Type Anatomy','Old Style','Painting'], role:'Research, drafting, hand painting', platform:'Hand-painted letter, 9 × 9 in', tools:'Charcoal, wax paper, pencil, grid, milk-based paint',
@@ -4549,6 +4567,18 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
       body = `<div class="pt-row pt-tall" style="--tint:${p.tint}">${s.items.map(([n, l]) => { const d = DIM[n] || [1, 1]; return `<figure><div><img src="${IMG(n)}" width="${d[0]}" height="${d[1]}" alt="${p.title}: ${l}" loading="lazy" decoding="async" style="max-width:min(100%,${d[0]}px)"></div><figcaption>${l}</figcaption></figure>`; }).join('')}</div>`;
     } else if (s.t === 'trio'){
       body = `<div class="trio" style="--tint:${p.tint}">${s.items.map(([h, t], k) => `<article><span class="mono">${String(k + 1).padStart(2, '0')}</span><h3>${h}</h3><p>${t}</p></article>`).join('')}</div>`;
+      if (s.story){
+        // optional reading: a card that opens the full story (and design notes) in a popup
+        const st = s.story, first = st.paras[0], cap = first[0];
+        const mins = Math.max(1, Math.round((st.paras.join(' ') + ' ' + (st.notes || '')).split(/\s+/).length / 220));
+        body += `<button type="button" class="pst-card" data-story><span class="pst-card-cap" aria-hidden="true">${polGlyph(cap, .8)}</span>
+          <span class="pst-card-txt"><b>${st.title}</b><span>${st.teaser}</span></span><span class="pst-card-go mono">${mins} min read <span aria-hidden="true">→</span></span></button>
+          <dialog class="pst-dlg" data-lenis-prevent aria-label="${st.title}"><button type="button" class="pst-x" data-story-close aria-label="Close">×</button>
+            <article class="pst"><span class="mono pst-kick">${st.title}</span><div class="pst-cap" aria-hidden="true">${polGlyph(cap, .8)}</div>
+            <p class="pst-lead"><span class="pst-sr">${cap}</span>${first.slice(1)}</p>${st.paras.slice(1).map(t => `<p>${t}</p>`).join('')}
+            <footer class="mono">${st.byline}</footer>
+            ${st.notes ? `<h3 class="pst-h">Design notes</h3><p>${st.notes}</p>` : ''}</article></dialog>`;
+      }
     } else if (s.t === 'story'){
       // the short story, set as a readable column with a Polaris drop cap
       const first = s.paras[0], cap = first[0];
@@ -4565,7 +4595,7 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
       // one letter at four turns; the slits stay on the letter's own top
       body = `<div class="po" data-orient><div class="po-pick" role="group" aria-label="Choose a letter">${['M', 'W', 'N', 'A', 'S', 'R'].map((l, k) => `<button type="button" data-l="${l}" aria-pressed="${!k}">${l}</button>`).join('')}</div>
         <div class="po-tiles">${[0, 90, 180, 270].map(a => `<figure data-a="${a}"><div class="po-g">${polGlyph('M', .9, a)}</div><figcaption class="mono">${a}°${a === 0 ? ' · upright' : a === 180 ? ' · inverted' : ''}</figcaption></figure>`).join('')}</div>
-        ${s.card ? `<a class="po-card" href="${s.card}" target="_blank" rel="noopener"><span><b>Rotation test card</b><span>A printable four-page legibility test: 36 characters at random turns, an answer key, a four-way chart and a results sheet, with a plain-type control set to compare against.</span></span><span class="mono">Open &amp; print ↗</span></a>` : ''}</div>`;
+        ${s.card ? `<a class="po-card" href="${s.card}" target="_blank" rel="noopener"><span><b>Rotation test card</b><span>A printable legibility test, with an answer key and a plain-type control.</span></span><span class="mono">Open &amp; print ↗</span></a>` : ''}</div>`;
     } else if (s.t === 'glyphs'){
       const cs = polChars();
       body = `<div class="pg" data-glyphs>
@@ -4930,6 +4960,13 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
         SFX.play('tick');
       }));
     });
+    // Polaris: the story card opens the full story in a popup (click outside or × to close)
+    $$('[data-story]', csBody).forEach(b => {
+      const dlg = b.nextElementSibling; if (!dlg || dlg.tagName !== 'DIALOG') return;
+      b.addEventListener('click', () => { SFX.play('key'); dlg.showModal(); dlg.scrollTop = 0; });
+      $('[data-story-close]', dlg).addEventListener('click', () => dlg.close());
+      dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+    });
     // Polaris signage: turn every artboard together
     $$('[data-signs]', csBody).forEach(sg => {
       const btns = $$('[data-a]', sg);
@@ -5031,11 +5068,11 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
         </dl>
       </div>
       <div class="cs-cover cs-anim">${mock(p)}</div>
-      <div class="cs-ov">
-        <div><span>The brief</span><p>${p.brief}</p></div>
-        <div><span>What I did</span><p>${p.did}</p></div>
-        <div><span>Why it matters</span><p>${p.impact}</p></div>
-      </div>
+      ${p.brief || p.did || p.impact ? `<div class="cs-ov">
+        ${p.brief ? `<div><span>The brief</span><p>${p.brief}</p></div>` : ''}
+        ${p.did ? `<div><span>What I did</span><p>${p.did}</p></div>` : ''}
+        ${p.impact ? `<div><span>Why it matters</span><p>${p.impact}</p></div>` : ''}
+      </div>` : ''}
       ${p.said ? `<div class="cs-said cs-anim" style="--said:${p.tint}"><span>${p.said[2] || 'Client feedback'}</span><div><p>${p.said[0]}</p><cite>${p.said[1]}</cite></div></div>` : ''}
       ${p.lab ? `<section class="cs-sec cs-lab"><header class="cs-sh"><span class="mono">In 3D</span><h2>${p.lab === 'coin' ? 'Pick a coin, spin it' : 'The patch, in hand'}</h2><p>${p.lab === 'coin' ? 'All four certification coins. Choose a discipline, drag to spin, click to flip to the engraved credential back. The engraving masters sit below.' : 'The embroidered patch with real thickness. Drag to spin, click to flip. The approved versions sit below.'}</p></header><div class="cs-lab-host" data-lab="${p.lab}"></div></section>` : ''}
       ${p.sectionsFirst ? p.sections.map((s, i) => section(p, s, i)).join('') : ''}
