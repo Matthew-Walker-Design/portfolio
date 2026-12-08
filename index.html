@@ -114,13 +114,43 @@ button{font:inherit;color:inherit}
 .mode-thumb{position:absolute;top:3px;left:3px;width:32px;height:32px;border-radius:50%;background:var(--fg);transition:transform .5s var(--ease),background .3s}
 .sound{height:40px;padding:0 13px;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:99px;background:var(--bg);cursor:pointer;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);transition:color .3s,border-color .3s}
 .sound:hover{border-color:var(--fg);color:var(--fg)}
-.sound[aria-pressed="true"]{color:var(--fg)}
+.sound[data-on="true"],.sound[aria-expanded="true"]{color:var(--fg)}
+.sound[aria-expanded="true"]{border-color:var(--fg)}
 .eq{display:inline-flex;align-items:flex-end;gap:2px;height:12px}
 .eq i{width:2px;height:3px;border-radius:1px;background:currentColor;transition:height .3s}
-.sound[aria-pressed="true"] .eq i{animation:eq 1s ease-in-out infinite}
-.sound[aria-pressed="true"] .eq i:nth-child(2){animation-delay:-.3s}
-.sound[aria-pressed="true"] .eq i:nth-child(3){animation-delay:-.6s}
-.sound[aria-pressed="true"] .eq i:nth-child(4){animation-delay:-.15s}
+.sound[data-on="true"] .eq i{animation:eq 1s ease-in-out infinite}
+.sound[data-on="true"] .eq i:nth-child(2){animation-delay:-.3s}
+.sound[data-on="true"] .eq i:nth-child(3){animation-delay:-.6s}
+.sound[data-on="true"] .eq i:nth-child(4){animation-delay:-.15s}
+.snd-chev{width:10px;height:10px;margin-left:-2px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .4s var(--ease)}
+.sound[aria-expanded="true"] .snd-chev{transform:rotate(180deg)}
+/* the sound desk: drops down from the nav Sound button */
+.snd-wrap{position:relative}
+.snd-desk{position:absolute;top:calc(100% + 10px);right:0;z-index:60;width:320px;box-sizing:border-box;padding:16px;display:grid;gap:14px;border:1px solid var(--line);border-radius:20px;background:var(--bg);color:var(--fg);box-shadow:0 30px 60px -24px rgba(0,0,0,.5);transform-origin:top right;animation:sd-in .45s var(--ease)}
+.snd-desk[hidden]{display:none}
+@keyframes sd-in{from{opacity:0;transform:translateY(-8px) scale(.96)}to{opacity:1;transform:none}}
+.sd-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sd-title{font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.sd-state{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.sd-meter{display:flex;align-items:flex-end;gap:3px;height:34px;padding:6px 8px;border-radius:10px;background:color-mix(in srgb,var(--fg) 6%,transparent)}
+.sd-meter i{flex:1;height:10%;min-height:2px;border-radius:2px;background:var(--fg);opacity:.85;transition:height .35s var(--ease)}
+.sd-meter.kick i{transition-duration:.06s}
+.sd-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sd-k{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.sd-tip{margin:0;padding-top:12px;border-top:1px solid var(--line);font-size:12px;line-height:1.45;color:var(--muted)}
+/* one-time nudge under the Sound button, so visitors know the settings live there */
+.snd-hint{position:absolute;top:calc(100% + 12px);right:0;z-index:59;padding:8px 12px;border-radius:12px;background:var(--fg);color:var(--bg);font:500 11px var(--mono);letter-spacing:.04em;white-space:nowrap;box-shadow:0 16px 30px -14px rgba(0,0,0,.5);animation:sd-hint 5.5s var(--ease) forwards}
+.snd-hint::before{content:"";position:absolute;top:-5px;right:22px;width:10px;height:10px;background:inherit;transform:rotate(45deg)}
+.snd-hint[hidden]{display:none}
+@keyframes sd-hint{0%{opacity:0;transform:translateY(-6px)}8%,85%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-4px)}}
+.sound.nudge{animation:sd-ring 1.2s ease-out 2}
+@keyframes sd-ring{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--fg) 40%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+/* phones: the desk spans the screen (script sets its left/right), the hint hangs from the button's left edge */
+@media (max-width:560px){
+  .snd-desk{width:auto}
+  .snd-hint{right:auto;left:0}
+  .snd-hint::before{right:auto;left:16px}
+}
 @keyframes eq{0%,100%{height:3px}50%{height:12px}}
 .sound-prompt{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:65;max-width:calc(100% - 32px);box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:24px;background:var(--fg);color:var(--bg);font-size:13px;box-shadow:0 20px 40px -18px rgba(0,0,0,.45);transform:translateY(calc(100% + 40px));transition:transform .7s var(--ease)}
 .sound-prompt.show{transform:none}
@@ -132,7 +162,8 @@ button{font:inherit;color:inherit}
 .sp-yes{background:var(--bg);color:var(--fg)}
 .sp-no{background:transparent;color:inherit;opacity:.7}
 .sp-no:hover{opacity:1}
-@media (max-width:560px){.status-text,.sound-label{display:none}.nav .status{padding:10px}.nav .btn{padding:10px 14px}.nav-end{gap:6px}}
+.nav-end{margin-left:auto}
+@media (max-width:560px){.sound-label{display:none}.nav .btn{padding:10px 14px}.nav-end{gap:6px}}
 
 .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:99px;background:var(--fg);color:var(--bg);text-decoration:none;font-size:14px;font-weight:500;border:1px solid var(--fg);cursor:pointer;white-space:nowrap}
 .btn.ghost{background:transparent;color:var(--fg);border-color:var(--line)}
@@ -1656,15 +1687,12 @@ button.pill{font:inherit;cursor:pointer}
 .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding-block:24px 32px;border-top:1px solid var(--line);color:var(--muted)}
 .foot a{text-decoration:none}
 
-.sound-settings{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding-block:16px;border-top:1px solid var(--line)}
 .seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:99px}
 .seg-btn{border:0;background:none;padding:7px 14px;border-radius:99px;cursor:pointer;font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);transition:background .3s,color .3s}
 .seg-btn:hover{color:var(--fg)}
 .seg-btn[aria-checked="true"]{background:var(--fg);color:var(--bg)}
-.vol{display:inline-flex;align-items:center;gap:10px;margin-left:auto}
-.vol input{width:min(180px,40vw);accent-color:var(--fg);cursor:pointer}
-.vol output{min-width:3ch;font:500 12px var(--mono);font-variant-numeric:tabular-nums;color:var(--muted)}
-@media (max-width:560px){.vol{margin-left:0}}
+.vol input{flex:1;min-width:0;accent-color:var(--fg);cursor:pointer}
+.vol output{min-width:3ch;text-align:right;font:500 12px var(--mono);font-variant-numeric:tabular-nums;color:var(--muted)}
 .calm-switch{display:inline-flex;align-items:center;gap:10px;border:0;background:none;padding:6px 0;cursor:pointer;font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--fg)}
 .sw-track{position:relative;flex:none;width:36px;height:20px;border-radius:99px;background:var(--line);transition:background .3s}
 .sw-knob{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .3s var(--ease)}
@@ -1685,17 +1713,6 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
 .egg.popping{pointer-events:none;animation:eggpop .34s cubic-bezier(.3,0,.4,1) forwards}
 @keyframes eggpop{0%{scale:1}45%{scale:1.22;opacity:1}100%{scale:.2;opacity:0}}
 .egg.held{cursor:grabbing;box-shadow:0 0 0 4px var(--bg),0 34px 44px -14px rgba(0,0,0,.5)}
-.clock-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
-.clock-item{display:grid;gap:6px;align-content:start;padding:20px 16px 20px 0;min-width:0}
-.clock-item + .clock-item{border-left:1px solid var(--line);padding-left:16px}
-.clock-label{font:500 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.clock-val{display:inline-flex;align-items:center;gap:8px;font:500 clamp(15px,1.6vw,20px)/1.2 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
-.dot.off{background:var(--muted);animation:none}
-@media (max-width:700px){
-  .clock-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .clock-item:nth-child(3){border-left:0;padding-left:0}
-  .clock-item:nth-child(n+3){border-top:1px solid var(--line)}
-}
 
 /* ---------- Case study overlay ---------- */
 .cs{position:fixed;inset:0;z-index:70;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding-top:env(safe-area-inset-top,0px)}
@@ -1759,13 +1776,37 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
 
 <header class="nav">
   <div class="wrap nav-in">
-    <span class="status"><span class="dot"></span><span class="status-text">Available for new projects</span></span>
     <ul class="nav-links">
       <li><a href="#work" data-scroll>Work<sup>06</sup></a></li>
       <li><a href="#experience" data-scroll>Experience<sup>05</sup></a></li>
     </ul>
     <div class="nav-end">
-      <button class="sound" id="sound" type="button" aria-pressed="false" title="Sound effects"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound-label">Sound</span></button>
+      <!-- Sound: the button opens a small "sound desk" with every sound setting in one place -->
+      <div class="snd-wrap">
+        <button class="sound" id="sound" type="button" data-on="false" aria-expanded="false" aria-controls="snd-desk" aria-label="Sound settings"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound-label">Sound</span><svg class="snd-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg></button>
+        <span class="snd-hint" id="snd-hint" role="status" hidden>Tune your sound here</span>
+        <div class="snd-desk" id="snd-desk" role="dialog" aria-label="Sound settings" hidden>
+          <div class="sd-head">
+            <span class="sd-title mono">Sound desk</span>
+            <span class="sd-state mono" id="sd-state">On · Clicks</span>
+          </div>
+          <div class="sd-meter" id="sd-meter" aria-hidden="true"></div>
+          <div class="sd-row">
+            <span class="sd-k mono">Style</span>
+            <div class="seg" role="radiogroup" aria-label="Sound style">
+              <button type="button" class="seg-btn" role="radio" aria-checked="true" data-snd="clicks">Clicks</button>
+              <button type="button" class="seg-btn" role="radio" aria-checked="false" data-snd="pops">Pops</button>
+              <button type="button" class="seg-btn" role="radio" aria-checked="false" data-snd="off">Off</button>
+            </div>
+          </div>
+          <label class="sd-row vol" for="vol"><span class="sd-k mono">Volume</span><input type="range" id="vol" min="0" max="100" step="1" value="80"><output id="vol-out" for="vol">80</output></label>
+          <div class="sd-row">
+            <button type="button" class="calm-switch" id="calm" role="switch" aria-checked="false"><span class="sw-track" aria-hidden="true"><span class="sw-knob"></span></span><span>Calm mode</span></button>
+            <span class="calm-hint">Mutes sound, stills motion</span>
+          </div>
+          <p class="sd-tip">Tip: sweep your cursor across the menu, filters or project cards to play a little tune.</p>
+        </div>
+      </div>
       <div class="modes" role="radiogroup" aria-label="Color mode">
         <span class="mode-thumb" aria-hidden="true"></span>
         <button class="mode" type="button" role="radio" aria-checked="false" data-mode="day" aria-label="Day mode" title="Day"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -2034,7 +2075,6 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
   <section class="contact" id="contact" aria-labelledby="contact-title">
     <canvas class="ct-dots" id="ct-dots" aria-hidden="true"></canvas>
     <div class="wrap">
-      <span class="status"><span class="dot"></span>Available for new projects</span>
       <h2 id="contact-title"><span class="split">Have a project in mind?</span></h2>
       <p>New logo, full rebrand, or the website and app to go with it: tell me where your brand is now and where you want it to go. I reply within a day or two, and I’m open to full-time roles as well as freelance projects.</p>
       <!-- CONTACT: filled in from the CONTACT settings in the script. Until the email and profiles exist,
@@ -2050,22 +2090,6 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
 </main>
 
 <footer class="wrap">
-  <div class="clock-strip" aria-label="Studio status">
-    <div class="clock-item"><span class="clock-label" id="clk-city">Local time</span><span class="clock-val" id="clk-local">--:--:--</span></div>
-    <div class="clock-item"><span class="clock-label">Mission elapsed</span><span class="clock-val" id="clk-met">T+00:00:00</span></div>
-    <div class="clock-item"><span class="clock-label">Response time</span><span class="clock-val">Within 24 h</span></div>
-    <div class="clock-item"><span class="clock-label">Status</span><span class="clock-val"><span class="dot" id="clk-dot"></span><span id="clk-status">Checking…</span></span></div>
-  </div>
-  <div class="sound-settings">
-    <span class="clock-label">Sound</span>
-    <div class="seg" role="radiogroup" aria-label="Sound style">
-      <button type="button" class="seg-btn" role="radio" aria-checked="true" data-snd="clicks">Clicks</button>
-      <button type="button" class="seg-btn" role="radio" aria-checked="false" data-snd="pops">Pops</button>
-      <button type="button" class="seg-btn" role="radio" aria-checked="false" data-snd="off">Off</button>
-    </div>
-    <button type="button" class="calm-switch" id="calm" role="switch" aria-checked="false"><span class="sw-track" aria-hidden="true"><span class="sw-knob"></span></span><span>Calm mode</span><span class="calm-hint">Mutes sound, stills motion</span></button>
-    <label class="vol" for="vol"><span class="clock-label">Volume</span><input type="range" id="vol" min="0" max="100" step="1" value="80"><output id="vol-out" for="vol">80</output></label>
-  </div>
   <div class="foot mono">
     <span>© 2026 Matthew Walker</span>
     <a href="#beginnings" class="hb-link" data-hb-open>Where it started → Year One</a>
@@ -2081,9 +2105,7 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
     <svg class="cs-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
     <span class="cs-back-label">All work</span>
   </button>
-  <div class="cs-top wrap">
-    <span class="status"><span class="dot"></span>Available for new projects</span>
-  </div>
+  <div class="cs-top wrap"></div>
   <div class="wrap" id="cs-body"></div>
 </div>
 <!-- Humble Beginnings: first-year work, tucked away on its own page (#beginnings).
@@ -2107,7 +2129,7 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
 </div>
 <dialog class="hb-box" id="hb-box" aria-label="Artwork viewer"><button class="hb-x" type="button" aria-label="Close">×</button><button class="hb-nav prev" type="button" aria-label="Previous">←</button><figure><img alt=""><figcaption></figcaption></figure><button class="hb-nav next" type="button" aria-label="Next">→</button></dialog>
 <!-- Résumé viewer: the PDF's content as a real, selectable sheet of paper, plus the original PDF to download -->
-<dialog class="rs-box" id="rs-box" aria-label="Résumé">
+<dialog class="rs-box" id="rs-box" data-lenis-prevent aria-label="Résumé">
   <div class="rs-bar">
     <a class="btn" href="Matthew_Walker_Resume_2026.pdf" download>Download PDF <span class="arr">↓</span></a>
     <button class="btn ghost rs-close" type="button">Close</button>
@@ -2363,11 +2385,13 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
 
   (() => {
     const btn = $('#sound'), segs = $$('.seg[aria-label="Sound style"] .seg-btn'), vol = $('#vol'), volOut = $('#vol-out');
-    // nav Sound button and footer Clicks / Pops / Off always show the same state
+    // nav Sound button and the sound desk's Clicks / Pops / Off always show the same state
+    const stateOut = $('#sd-state');
     const paint = () => {
-      btn.setAttribute('aria-pressed', String(SFX.on));
+      btn.dataset.on = String(SFX.on);
       const cur = SFX.on ? SFX.palette : 'off';
       segs.forEach(s => { const sel = s.dataset.snd === cur; s.setAttribute('aria-checked', String(sel)); s.tabIndex = sel ? 0 : -1; });
+      stateOut.textContent = SFX.on ? 'On · ' + cur : 'Off';
     };
     let saved = null, savedPal = null, savedVol = null;
     try { saved = localStorage.getItem('pf-sound'); savedPal = localStorage.getItem('pf-palette'); savedVol = localStorage.getItem('pf-vol'); } catch {}
@@ -2385,7 +2409,45 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
       if (v){ SFX.start(); if (chime) SFX.play('chime'); }
       if (!prompt.hidden) hidePrompt();
     };
-    btn.addEventListener('click', () => setSound(!SFX.on));
+    // the Sound button opens the sound desk (closes on Escape, a second click or a click elsewhere)
+    const desk = $('#snd-desk'), hint = $('#snd-hint');
+    const openDesk = open => {
+      desk.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+      // phones: stretch the desk to 12px from each screen edge, measured from the button's wrapper
+      const host = btn.parentElement.getBoundingClientRect(), narrow = innerWidth <= 560;
+      desk.style.left = narrow ? (12 - host.left) + 'px' : '';
+      desk.style.right = narrow ? (host.right - innerWidth + 12) + 'px' : '';
+      if (open){ hint.hidden = true; btn.classList.remove('nudge'); (segs.find(s => s.tabIndex === 0) || segs[0]).focus({ preventScroll: true }); }
+    };
+    btn.addEventListener('click', () => { openDesk(desk.hidden); SFX.play('key'); });
+    document.addEventListener('pointerdown', e => { if (!desk.hidden && !e.target.closest('.snd-wrap')) openDesk(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !desk.hidden){ openDesk(false); btn.focus(); } });
+    // live meter: the bars jump whenever a sound plays, so the desk visibly "hears" the site
+    const meter = $('#sd-meter');
+    meter.innerHTML = '<i></i>'.repeat(18);
+    const bars = [...meter.children];
+    let meterT = 0;
+    const play0 = SFX.play;
+    SFX.play = (name, arg) => {
+      play0(name, arg);
+      if (desk.hidden || !SFX.on || name === 'spin') return;
+      meter.classList.add('kick');
+      const lvl = .35 + SFX.volume * .65;
+      bars.forEach((b, i) => { b.style.height = Math.round((15 + Math.random() * 85 * (1 - Math.abs(i - 8.5) / 14)) * lvl) + '%'; });
+      clearTimeout(meterT);
+      meterT = setTimeout(() => { meter.classList.remove('kick'); bars.forEach(b => { b.style.height = ''; }); }, 90);
+    };
+    // first visit: a short nudge under the Sound button after the visitor enters the site
+    let hinted = false;
+    try { hinted = localStorage.getItem('pf-snd-hint') === '1'; } catch {}
+    const nudge = () => {
+      if (hinted || !desk.hidden) return; hinted = true;
+      try { localStorage.setItem('pf-snd-hint', '1'); } catch {}
+      hint.hidden = false; btn.classList.add('nudge');
+      setTimeout(() => { hint.hidden = true; btn.classList.remove('nudge'); }, 5600);
+    };
+    addEventListener('pf-entered', () => setTimeout(nudge, 1400), { once: true });
     SFX.choose = v => setSound(v, false); // Enter screen: the typing name is the "sound on" cue, so no chime
     // start audio on any click, tap or key press (capture phase, so it runs before the sound handlers)
     let started = false;
@@ -3614,34 +3676,6 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
   $('#to-top').addEventListener('click', e => { e.preventDefault(); lenis ? lenis.scrollTo(0, { duration: 1.6 }) : scrollTo({ top: 0, behavior: 'smooth' }); });
   $$('[data-ph]').forEach(a => a.addEventListener('click', e => e.preventDefault()));
 
-  /* ---------- Mission clock ---------- */
-  // PLACEHOLDER: set your city, time zone (IANA name) and working hours
-  const STUDIO = { city: 'Your City', timeZone: 'America/New_York', open: 9, close: 18 };
-  let metStart = Date.now();
-  function resetMET(){ metStart = Date.now(); }
-  (() => {
-    const pad = n => String(n).padStart(2, '0');
-    const local = $('#clk-local'), met = $('#clk-met'), dot = $('#clk-dot'), status = $('#clk-status');
-    $('#clk-city').textContent = 'Local time · ' + STUDIO.city;
-    let fmt;
-    try {
-      fmt = new Intl.DateTimeFormat('en-US', { timeZone: STUDIO.timeZone, hour12: false, weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZoneName: 'short' });
-    } catch { fmt = new Intl.DateTimeFormat('en-US', { hour12: false, weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZoneName: 'short' }); }
-    const tick = () => {
-      const p = Object.fromEntries(fmt.formatToParts(new Date()).map(x => [x.type, x.value]));
-      const h = +p.hour % 24;
-      local.textContent = `${pad(h)}:${p.minute}:${p.second} ${p.timeZoneName || ''}`.trim();
-      const s = Math.floor((Date.now() - metStart) / 1000);
-      met.textContent = `T+${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`;
-      const workday = !['Sat', 'Sun'].includes(p.weekday);
-      const online = workday && h >= STUDIO.open && h < STUDIO.close;
-      dot.classList.toggle('off', !online);
-      status.textContent = online ? 'Online now' : `Offline · back ${pad(STUDIO.open)}:00`;
-    };
-    tick();
-    setInterval(tick, 1000);
-  })();
-
   /* ---------- Intro ---------- */
   const nameChars = splitName();
   // Countdown, then an Enter screen. The visitor's click is what lets the browser play sound,
@@ -3671,7 +3705,6 @@ html.calm *,html.calm *::before,html.calm *::after{animation:none!important;tran
       document.documentElement.classList.remove('cs-open');
       lenis && lenis.start();
       G.to(L, { yPercent: -100, duration: .9, ease: 'expo.inOut', onComplete: () => L.remove() });
-      resetMET();
       onEnter(withSound);
       setTimeout(() => dispatchEvent(new Event('pf-entered')), 900);
     };
